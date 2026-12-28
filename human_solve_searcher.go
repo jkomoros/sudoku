@@ -286,6 +286,7 @@ func (s *synchronousFindCoordinator) shouldExitEarly() bool {
 }
 
 func (s *synchronousFindCoordinator) foundResult(step *SolveStep) bool {
+	step.trimFilledTargets(s.baseItem.Grid())
 	s.baseItem.AddStep(step)
 	return s.shouldExitEarly()
 }
