@@ -478,6 +478,7 @@ func (self *basicSolveTechnique) candidatesHelper(technique SolveTechnique, grid
 	}()
 
 	for step := range results {
+		step.trimFilledTargets(grid)
 		steps = append(steps, step)
 		if maxResults > 0 {
 			if len(steps) >= maxResults {

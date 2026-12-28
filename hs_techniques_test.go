@@ -8,6 +8,42 @@ import (
 	"testing"
 )
 
+func TestCullTargetsSkipFilledCells(t *testing.T) {
+	for _, test := range []struct {
+		technique string
+		puzzle    string
+		filled    CellRef
+		want      CellRefSlice
+	}{
+		{"Pointing Pair Row", "pointingpairrow1.sdk", CellRef{1, 3}, CellRefSlice{{1, 4}, {1, 5}, {1, 6}, {1, 7}, {1, 8}}},
+		{"Pointing Pair Col", "pointingpaircol1.sdk", CellRef{3, 1}, CellRefSlice{{4, 1}, {5, 1}, {6, 1}, {7, 1}, {8, 1}}},
+		{"Block Block Interactions", "blockblocktest.sdk", CellRef{6, 3}, CellRefSlice{{6, 4}, {7, 3}, {7, 4}, {8, 3}, {8, 4}}},
+	} {
+		t.Run(test.technique, func(t *testing.T) {
+			grid, err := MutableLoadSDKFromFile(puzzlePath(test.puzzle))
+			if err != nil {
+				t.Fatal(err)
+			}
+			test.filled.MutableCell(grid).SetNumber(1)
+			steps := techniquesByName[test.technique].Candidates(grid, 0)
+			found := false
+			for _, step := range steps {
+				for _, cell := range step.TargetCells {
+					if cell.Cell(grid).Number() != 0 {
+						t.Errorf("filled cell %v in hint: %s", cell, step.Description())
+					}
+				}
+				if step.TargetCells.sameAs(test.want) {
+					found = true
+				}
+			}
+			if !found {
+				t.Errorf("no step targeting the remaining cells %v", test.want)
+			}
+		})
+	}
+}
+
 func TestTechniquesSorted(t *testing.T) {
 	lastLikelihood := 0.0
 	for i, technique := range AllTechniques {

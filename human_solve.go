@@ -188,6 +188,17 @@ func (o *HumanSolveOptions) effectiveTechniquesToUse() []SolveTechnique {
 	return o.cachedEffectiveTechniques
 }
 
+// A useful cull can target a whole group, including cells already filled.
+// Keep the hint and its modifications limited to the unfilled cells.
+func (self *SolveStep) trimFilledTargets(grid Grid) {
+	if self.Technique.IsFill() {
+		return
+	}
+	self.TargetCells = self.TargetCells.Filter(func(ref CellRef) bool {
+		return ref.Cell(grid).Number() == 0
+	})
+}
+
 //IsUseful returns true if this SolveStep, when applied to the given grid, would do useful work--that is, it would
 //either fill a previously unfilled number, or cull previously un-culled possibilities. This is useful to ensure
 //HumanSolve doesn't get in a loop of applying the same useless steps.
